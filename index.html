@@ -79,6 +79,7 @@ textarea{min-height:88px;display:block}
 .msg{border:1px solid var(--blue);border-radius:8px;background:var(--fill);padding:16px 18px;margin:8px 0 0}
 #pin{font-size:24px;text-align:center;letter-spacing:.12em;font-weight:600}
 #nav button{margin-bottom:6px}
+#scope{margin-bottom:20px}#scope button{flex:1;min-height:48px}
 .lgb{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin:0 0 10px;padding:10px 14px}
 .lgb b{display:block;font-size:19px;font-weight:600;line-height:1.4;font-family:Prompt,Sarabun,sans-serif}
 .lgb small{font-size:15px;color:var(--soft)}.lgb.todo small{color:var(--warn)}.lgb.fin small{color:#07704f;font-weight:600}
@@ -95,6 +96,7 @@ textarea{min-height:88px;display:block}
 <div class="row"><button class="main" id="pbtn">เข้าดูรายชื่อ</button></div>
 </form>
 <div id="msg" class="msg" role="status" hidden></div>
+<div id="scope" class="ch" role="group" aria-label="เลือกรายชื่อที่จะดู" hidden><button type="button" data-m="" id="m0"></button><button type="button" data-m="1" id="m1"></button></div>
 <div id="nav" hidden><button class="lk" id="back" type="button">‹ ดูทุก LG</button></div>
 <div id="groups"></div>
 <div id="need"></div>
@@ -134,10 +136,10 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const blank=()=>({s:"",d:"",how:"",top:[],prob:"",fix:"",next:"",why:[],n:"",priv:false});
 const norm=r=>r?{...blank(),...r}:blank();
-const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,unit:"หน่วยตัวอย่าง",lg:i%2?"LG สอง":"LG หนึ่ง",mentor:i<2?"พี่น้ำ":"",need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ",by:"พี่น้ำ"}:null}));
+const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,unit:"หน่วยตัวอย่าง",lg:i%2?"LG สอง":"LG หนึ่ง",mentor:i<2?"พี่น้ำ":i<4?"ตัวอย่าง":"",need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ",by:"พี่น้ำ"}:null}));
 const fresh=()=>({v:4,open:"",step:"",lg:"",f:blank(),err:"",me:{role:"unit",label:"หัวหน้าหน่วย",name:"ตัวอย่าง"},people:DEMO?demo():[]});
 let S=fresh(),busy=false,token="";
-const store={get(){try{return localStorage.getItem("oto-t")||""}catch{return""}},set(t){try{t?localStorage.setItem("oto-t",t):localStorage.removeItem("oto-t")}catch{}}};
+const store={get(){try{return localStorage.getItem("oto-t")||""}catch{return""}},set(t){try{t?localStorage.setItem("oto-t",t):localStorage.removeItem("oto-t")}catch{}},mine(v){try{if(v===undefined)return localStorage.getItem("oto-m")=="1";v?localStorage.setItem("oto-m","1"):localStorage.removeItem("oto-m")}catch{}return false}};
 
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const local=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -199,11 +201,15 @@ ${area("next","ครั้งหน้าต้องตามเรื่อ�
 function card(p){
   const o=S.open===p.id,r=p.r,l=lines(r);
   const sub=r?A[r.s]+(r.d?" "+long(r.d):""):p.w>0?`ไม่ได้เจอ 1:1 มา ${p.w} สัปดาห์`:"บันทึกเพิ่มได้";
-  return `<div class="p ${r?"ok":p.need?"":"idle"}" data-id="${esc(p.id)}"><div class="box"><button class="top" type="button" data-a="open" id="p-${esc(p.id)}" aria-expanded="${o}"><span><b class="n">${esc(p.nick)}</b><small>${esc(sub)}</small>${p.mentor&&S.me.role!="mentor"?`<br><span class="by">พี่เลี้ยง: ${esc(p.mentor)}</span>`:""}</span><span class="go">${o?"ปิด":r?(r.mine?"แก้ไข":"ดู"):p.need?"อัปเดต":"บันทึก"}</span></button>${l.length&&!o?`<p class="note">${l.join("<br>")}</p>`:""}${o?panel(p):""}</div></div>`;
+  return `<div class="p ${r?"ok":p.need?"":"idle"}" data-id="${esc(p.id)}"><div class="box"><button class="top" type="button" data-a="open" id="p-${esc(p.id)}" aria-expanded="${o}"><span><b class="n">${esc(p.nick)}</b><small>${esc(sub)}</small>${mineOn()?`<br><span class="by">${esc(p.lg)} · หน่วย ${esc(p.unit)}</span>`:p.mentor&&S.me.role!="mentor"?`<br><span class="by">พี่เลี้ยง: ${esc(p.mentor)}</span>`:""}</span><span class="go">${o?"ปิด":r?(r.mine?"แก้ไข":"ดู"):p.need?"อัปเดต":"บันทึก"}</span></button>${l.length&&!o?`<p class="note">${l.join("<br>")}</p>`:""}${o?panel(p):""}</div></div>`;
 }
 const uniq=a=>[...new Set(a)];
 const many=()=>S.me.role!="mentor"&&uniq(S.people.map(p=>p.lg)).length>1;
-const seen=()=>S.lg?S.people.filter(p=>p.lg===S.lg):S.people;
+/* แกะของฉัน: คนที่ระบุชื่อผู้ใช้เป็นพี่เลี้ยงใน คู่ดูแล ไม่ว่าอยู่ LG หรือหน่วยไหน */
+const own=()=>S.people.filter(p=>p.mentor===S.me.name);
+const canMine=()=>{const n=S.me.role=="mentor"?0:own().length;return n>0&&n<S.people.length};
+const mineOn=()=>!!S.mine&&canMine();
+const seen=()=>mineOn()?own():S.lg?S.people.filter(p=>p.lg===S.lg):S.people;
 function overview(){
   return uniq(S.people.map(p=>p.unit)).map(u=>{
     const U=S.people.filter(p=>p.unit===u);
@@ -214,14 +220,17 @@ function overview(){
   }).join("");
 }
 function draw(){
-  const all=many()&&!S.lg,V=seen(),N=V.filter(p=>p.need),O=V.filter(p=>!p.need),k=N.filter(p=>p.r).length;
-  $("nav").hidden=!many()||!S.lg;
+  const me=mineOn(),all=many()&&!S.lg&&!me,V=seen(),N=V.filter(p=>p.need),O=V.filter(p=>!p.need),k=N.filter(p=>p.r).length;
+  $("nav").hidden=me||!many()||!S.lg;
+  $("scope").hidden=!canMine()||!$("nav").hidden;
+  $("m0").textContent=`ทั้งหมด ${S.people.length} คน`;$("m1").textContent=`แกะของฉัน ${own().length} คน`;
+  $("m0").setAttribute("aria-pressed",!me);$("m1").setAttribute("aria-pressed",me);
   $("groups").innerHTML=all?overview():"";
   $("need").innerHTML=all?"":N.map(card).join("");
   $("others").innerHTML=all?"":O.map(card).join("");
   $("othersWrap").hidden=all||!O.length;
-  $("oh").textContent=S.me.role=="mentor"?"คนอื่นที่คุณดูแล":"คนอื่นใน LG";
-  $("lg").textContent=(S.lg||(S.me.role=="mentor"||many()?S.me.label:(V[0]||{}).lg||S.me.label))+" · "+S.me.name;
+  $("oh").textContent=me||S.me.role=="mentor"?"คนอื่นที่คุณดูแล":"คนอื่นใน LG";
+  $("lg").textContent=(me?"แกะของฉัน":S.lg||(S.me.role=="mentor"||many()?S.me.label:(V[0]||{}).lg||S.me.label))+" · "+S.me.name;
   $("title").textContent=!V.length?"ยังไม่มีรายชื่อที่คุณดูแล":N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
   $("prog").hidden=!N.length;
   $("bar").style.width=(N.length?k/N.length*100:0)+"%";
@@ -277,14 +286,15 @@ $("need").parentElement.addEventListener("input",e=>{if(e.target.dataset.p)S.f.p
 $("need").parentElement.addEventListener("change",e=>{if(S.step=="plan"&&e.target.id=="f-d"){draw();$("f-d").focus()}});
 
 function tell(t){$("msg").textContent=t;$("msg").hidden=!t}
-function view(lg){S.lg=lg;S.step="";S.err="";const n=many()&&!lg?null:seen().find(p=>p.need&&!p.r);S.open=n?n.id:"";draw();scrollTo(0,0)}
+function view(lg){S.lg=lg;if(lg)S.mine=false;S.step="";S.err="";const n=many()&&!lg&&!mineOn()?null:seen().find(p=>p.need&&!p.r);S.open=n?n.id:"";draw();scrollTo(0,0)}
+$("scope").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||busy)return;S.mine=!!b.dataset.m;if(!DEMO)store.mine(S.mine);view("");b.focus({preventScroll:true})});
 $("groups").addEventListener("click",e=>{const b=e.target.closest("[data-lg]");if(!b)return;try{history.pushState({lg:b.dataset.lg},"")}catch{}view(b.dataset.lg);$("back").focus({preventScroll:true})});
 $("back").addEventListener("click",()=>{if(busy)return;let h=false;try{h=!!history.state?.lg}catch{}h?history.back():view("")});
-addEventListener("popstate",e=>{if(S.people.length&&!busy)view(e.state?.lg||"")});
+addEventListener("popstate",e=>{if(S.people.length&&!busy){S.mine=!DEMO&&store.mine();view(e.state?.lg||"")}});
 function ask(m){
-  token="";store.set("");S=fresh();
+  token="";store.set("");store.mine(false);S=fresh();
   for(const i of["groups","need","others"])$(i).innerHTML="";
-  for(const i of["nav","othersWrap","done","prog","out"])$(i).hidden=true;
+  for(const i of["scope","nav","othersWrap","done","prog","out"])$(i).hidden=true;
   tell("");$("lg").textContent="ติดตาม 1:1";
   $("title").textContent="ใส่รหัสเพื่อดูรายชื่อ";
   $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;$("pin").focus();
@@ -293,7 +303,7 @@ function enter(j){
   if(j.t){token=j.t;store.set(j.t)}
   S=fresh();S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
   S.me=j.me;let g="";try{g=history.state?.lg||""}catch{}
-  $("login").hidden=true;$("out").hidden=false;tell("");view(many()&&S.people.some(p=>p.lg===g)?g:"");
+  $("login").hidden=true;$("out").hidden=false;tell("");S.mine=store.mine();view(many()&&S.people.some(p=>p.lg===g)?g:"");
 }
 $("login").addEventListener("submit",async e=>{
   e.preventDefault();
