@@ -77,21 +77,29 @@ textarea{min-height:88px;display:block}
 .err{color:var(--warn);font-weight:600;margin:12px 0 0}
 .note{margin:0;padding:0 0 12px;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
 .msg{border:1px solid var(--blue);border-radius:8px;background:var(--fill);padding:16px 18px;margin:8px 0 0}
-#pin{font-size:26px;text-align:center;letter-spacing:.35em}
+#pin{font-size:24px;text-align:center;letter-spacing:.12em;font-weight:600}
+#nav button{margin-bottom:6px}
+.lgb{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin:0 0 10px;padding:10px 14px}
+.lgb b{display:block;font-size:19px;font-weight:600;line-height:1.4;font-family:Prompt,Sarabun,sans-serif}
+.lgb small{font-size:15px;color:var(--soft)}.lgb.todo small{color:var(--warn)}.lgb.fin small{color:#07704f;font-weight:600}
+.pv{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:16px;line-height:1.5;cursor:pointer}
+.pv input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--navy)}
+.by{color:var(--soft);font-size:15px}
 </style>
 <main><div class="in">
 <form id="login" hidden>
-<div id="pick" hidden><label class="q" for="sel">เลือก LG ของคุณ</label><select id="sel" name="lg"></select></div>
-<label class="q" for="pin">ใส่ PIN 6 หลักของ LG</label>
-<input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-<p class="tip">ใส่ครั้งเดียวต่อเครื่อง ถ้าไม่มี PIN ถามทีมอภิบาลได้เลย</p>
+<label class="q" for="pin">ใส่รหัสของคุณ</label>
+<input id="pin" name="code" type="text" maxlength="16" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<p class="tip">ตัวย่อตามด้วยเลข 6 ตัว ใส่ครั้งเดียวต่อเครื่อง ถ้าไม่มีรหัส ถามทีมอภิบาลได้เลย</p>
 <p class="err" id="perr" role="alert" hidden></p>
 <div class="row"><button class="main" id="pbtn">เข้าดูรายชื่อ</button></div>
 </form>
 <div id="msg" class="msg" role="status" hidden></div>
+<div id="nav" hidden><button class="lk" id="back" type="button">‹ ดูทุก LG</button></div>
+<div id="groups"></div>
 <div id="need"></div>
 <div id="done" class="msg" role="status" hidden><b>ครบแล้ว ขอบคุณที่ดูแลพี่น้องครับ</b><br>ปิดหน้านี้ได้เลย ถ้ามีอะไรเปลี่ยน เปิดลิงก์เดิมมาแก้ได้</div>
-<div id="othersWrap" hidden><h2 class="s">คนอื่นใน LG</h2><div id="others"></div></div>
+<div id="othersWrap" hidden><h2 class="s" id="oh">คนอื่นใน LG</h2><div id="others"></div></div>
 </div></main>
 
 <style>
@@ -110,7 +118,7 @@ footer{padding:14px 0 44px;color:var(--soft);font-size:15px}
 <table><thead><tr><th>ชื่อ</th><th>ผล</th><th>รายละเอียด</th></tr></thead><tbody id="rows"></tbody></table>
 <button class="lk" id="reset" type="button">เริ่มตัวอย่างใหม่</button>
 </div></section>
-<footer><div class="in"><span id="foot">บันทึกนี้อ่านได้เฉพาะทีมศิษยาภิบาล และคนที่มี PIN ของ LG นี้จะเห็นบันทึกล่าสุดของคนในกลุ่ม</span><br><button class="lk" id="out" type="button" hidden>ออกจากระบบในเครื่องนี้</button></div></footer>
+<footer><div class="in"><span id="foot">ผู้ที่อ่านบันทึกได้: พี่เลี้ยงของคนนั้น หัวหน้า LG หัวหน้าหน่วย Admin ฝ่าย และศิษยาภิบาล</span><br><button class="lk" id="out" type="button" hidden>ออกจากระบบในเครื่องนี้</button></div></footer>
 
 <script>
 {
@@ -124,15 +132,12 @@ const FIX=["ยังไม่ได้แก้","กำลังแก้ไ�
 const WHY=["ไม่รับสาย","ไม่ตอบแชท","ยังไม่สะดวกคุย","ไม่มีช่องทางติดต่อ","ย้ายที่อยู่","อื่น ๆ"];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const blank=()=>({s:"",d:"",how:"",top:[],prob:"",fix:"",next:"",why:[],n:""});
+const blank=()=>({s:"",d:"",how:"",top:[],prob:"",fix:"",next:"",why:[],n:"",priv:false});
 const norm=r=>r?{...blank(),...r}:blank();
-const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ"}:null}));
-const fresh=()=>({v:3,open:"",step:"",f:blank(),err:"",people:DEMO?demo():[]});
+const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,unit:"หน่วยตัวอย่าง",lg:i%2?"LG สอง":"LG หนึ่ง",mentor:i<2?"พี่น้ำ":"",need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ",by:"พี่น้ำ"}:null}));
+const fresh=()=>({v:4,open:"",step:"",lg:"",f:blank(),err:"",me:{role:"unit",label:"หัวหน้าหน่วย",name:"ตัวอย่าง"},people:DEMO?demo():[]});
 let S=fresh(),busy=false,token="";
-const own=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return""}})();
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}return""};
-let key=own||ls("oto-lg"),picked=false;
-const store={get:()=>ls("oto:"+key),set:t=>ls("oto:"+key,t)};
+const store={get(){try{return localStorage.getItem("oto-t")||""}catch{return""}},set(t){try{t?localStorage.setItem("oto-t",t):localStorage.removeItem("oto-t")}catch{}}};
 
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const local=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -142,7 +147,7 @@ const long=s=>fmt(s,{weekday:"short",day:"numeric",month:"short"});
 async function call(a,x={}){
   let j;
   try{
-    const r=await fetch(API,{method:"POST",body:JSON.stringify({a,k:key,t:token,...x})});
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({a,t:token,...x})});
     j=await r.json();
   }catch{throw{m:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"}}
   if(!j.ok)throw{m:j.m||"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง",code:j.code};
@@ -151,7 +156,8 @@ async function call(a,x={}){
 
 const chips=(k,l,v)=>`<div class="ch" role="group">${l.map((x,j)=>`<button type="button" data-a="chip" data-k="${k}" data-j="${j}" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${x}</button>`).join("")}</div>`;
 const area=(k,label,opt,ph)=>`<label class="q" for="f-${k}">${label}${opt?" <em>(ไม่ใส่ก็ได้)</em>":""}</label><textarea id="f-${k}" data-k="${k}" maxlength="600" placeholder="${ph}">${esc(S.f[k])}</textarea>`;
-const foot=()=>`${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<div class="row"><button class="main" type="button" data-a="save" ${busy?"disabled":""}>${busy?"กำลังบันทึก…":"บันทึก"}</button><button type="button" data-a="back" ${busy?"disabled":""}>ย้อนกลับ</button></div>`;
+const pv=()=>`<label class="pv"><input type="checkbox" data-p="1" ${S.f.priv?"checked":""}><span>เรื่องส่วนตัว ให้ศิษยาภิบาลและ Admin ฝ่ายอ่านรายละเอียดเท่านั้น</span></label>`;
+const foot=()=>`${pv()}${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<div class="row"><button class="main" type="button" data-a="save" ${busy?"disabled":""}>${busy?"กำลังบันทึก…":"บันทึก"}</button><button type="button" data-a="back" ${busy?"disabled":""}>ย้อนกลับ</button></div>`;
 function days(){
   const t=new Date();
   return Array.from({length:6},(_,i)=>{
@@ -162,6 +168,7 @@ function days(){
 function lines(r){
   const o=[];
   if(!r)return o;
+  if(r.hid)return["รายละเอียดเป็นเรื่องส่วนตัว อ่านได้เฉพาะศิษยาภิบาลและ Admin ฝ่าย"];
   if(r.s=="met"){
     if(r.how)o.push(r.how);
     if(r.top.length)o.push("ปัญหา: "+r.top.join(", ")+(r.prob?" – "+r.prob:""));
@@ -170,6 +177,7 @@ function lines(r){
   }
   if(r.s=="miss")o.push("เหตุผล: "+r.why.join(", ")+(r.n?(r.why.length?" – ":"")+r.n:""));
   if(r.s=="help"&&r.n)o.push(r.n);
+  if(r.priv)o.push("(อ่านได้เฉพาะศิษยาภิบาลและ Admin ฝ่าย)");
   return o.map(esc);
 }
 function panel(p){
@@ -183,32 +191,49 @@ ${area("next","ครั้งหน้าต้องตามเรื่อ�
 <p class="tip">เขียนเท่าที่เจ้าตัวสบายใจให้ทีมอภิบาลรู้</p>${foot()}</div>`;
   if(S.step=="miss")return `<div class="act"><span class="q">ติดต่อไม่ได้เพราะอะไร <em>(เลือกได้หลายข้อ)</em></span>${chips("why",WHY,f.why)}${area("n","รายละเอียด",!f.why.includes("อื่น ๆ"),"เช่น โทรไป 3 ครั้ง ลองทักเพื่อนแล้ว")}${foot()}</div>`;
   if(S.step=="help")return `<div class="act">${area("n","อยากให้ทีมช่วยอะไร",1,"เช่น ช่วยไปเยี่ยมด้วยกัน")}${foot()}</div>`;
+  if(r&&!r.mine&&S.step!="edit")return `<div class="act"><p class="by">บันทึกโดย ${esc(r.by||"-")}</p><button class="lk" type="button" data-a="edit">บันทึกเพิ่ม</button></div>`;
   if(r&&S.step!="edit")return `<div class="act">${r.s=="plan"?`<button class="main" type="button" data-a="met">เจอกันแล้ว บันทึกเลย</button> `:`<button class="lk" type="button" data-a="${r.s}">แก้รายละเอียด</button>`}<button class="lk" type="button" data-a="edit">เปลี่ยนคำตอบ</button></div>`;
-  const l=lines(p.last);
-  return `<div class="act">${p.last?`<p class="last"><b>ครั้งก่อน: ${A[p.last.s]}${p.last.d?" "+fmt(p.last.d,{day:"numeric",month:"short"}):""}</b>${l.length?"<br>"+l.join("<br>"):""}</p>`:""}<h2>กับ${esc(p.nick)} เป็นอย่างไรบ้าง</h2><div class="g"><button class="main" type="button" data-a="plan">นัดแล้ว</button><button class="main" type="button" data-a="met">เจอกันแล้ว</button><button type="button" data-a="miss">ติดต่อไม่ได้</button><button type="button" data-a="help">ขอให้ทีมช่วย</button></div></div>`;
+  const q=r&&!r.mine?r:p.last,l=lines(q);
+  return `<div class="act">${q?`<p class="last"><b>${q===r?"ล่าสุด":"ครั้งก่อน"}: ${A[q.s]}${q.d?" "+fmt(q.d,{day:"numeric",month:"short"}):""}</b>${l.length?"<br>"+l.join("<br>"):""}${q.by?`<br><span class="by">โดย ${esc(q.by)}</span>`:""}</p>`:""}<h2>กับ${esc(p.nick)} เป็นอย่างไรบ้าง</h2><div class="g"><button class="main" type="button" data-a="plan">นัดแล้ว</button><button class="main" type="button" data-a="met">เจอกันแล้ว</button><button type="button" data-a="miss">ติดต่อไม่ได้</button><button type="button" data-a="help">ขอให้ทีมช่วย</button></div></div>`;
 }
 function card(p){
   const o=S.open===p.id,r=p.r,l=lines(r);
   const sub=r?A[r.s]+(r.d?" "+long(r.d):""):p.w>0?`ไม่ได้เจอ 1:1 มา ${p.w} สัปดาห์`:"บันทึกเพิ่มได้";
-  return `<div class="p ${r?"ok":p.need?"":"idle"}" data-id="${esc(p.id)}"><div class="box"><button class="top" type="button" data-a="open" id="p-${esc(p.id)}" aria-expanded="${o}"><span><b class="n">${esc(p.nick)}</b><small>${esc(sub)}</small></span><span class="go">${o?"ปิด":r?"แก้ไข":p.need?"อัปเดต":"บันทึก"}</span></button>${l.length&&!o?`<p class="note">${l.join("<br>")}</p>`:""}${o?panel(p):""}</div></div>`;
+  return `<div class="p ${r?"ok":p.need?"":"idle"}" data-id="${esc(p.id)}"><div class="box"><button class="top" type="button" data-a="open" id="p-${esc(p.id)}" aria-expanded="${o}"><span><b class="n">${esc(p.nick)}</b><small>${esc(sub)}</small>${p.mentor&&S.me.role!="mentor"?`<br><span class="by">พี่เลี้ยง: ${esc(p.mentor)}</span>`:""}</span><span class="go">${o?"ปิด":r?(r.mine?"แก้ไข":"ดู"):p.need?"อัปเดต":"บันทึก"}</span></button>${l.length&&!o?`<p class="note">${l.join("<br>")}</p>`:""}${o?panel(p):""}</div></div>`;
+}
+const uniq=a=>[...new Set(a)];
+const many=()=>S.me.role!="mentor"&&uniq(S.people.map(p=>p.lg)).length>1;
+const seen=()=>S.lg?S.people.filter(p=>p.lg===S.lg):S.people;
+function overview(){
+  return uniq(S.people.map(p=>p.unit)).map(u=>{
+    const U=S.people.filter(p=>p.unit===u);
+    return `<h2 class="s">หน่วย ${esc(u)}</h2>`+uniq(U.map(p=>p.lg)).map(g=>{
+      const P=U.filter(p=>p.lg===g),n=P.filter(p=>p.need),k=n.filter(p=>p.r).length,x=n.length-k;
+      return `<button type="button" class="lgb ${x?"todo":n.length?"fin":""}" data-lg="${esc(g)}"><span><b>${esc(g)}</b><small>${x?`รออัปเดต ${x} จาก ${n.length} คน`:n.length?`อัปเดตครบ ${n.length} คน`:"ไม่มีคนที่ต้องตาม"} · ทั้งหมด ${P.length} คน</small></span><span class="go">เปิด</span></button>`;
+    }).join("");
+  }).join("");
 }
 function draw(){
-  const N=S.people.filter(p=>p.need),O=S.people.filter(p=>!p.need),k=N.filter(p=>p.r).length;
-  $("need").innerHTML=N.map(card).join("");
-  $("others").innerHTML=O.map(card).join("");
-  $("othersWrap").hidden=!O.length;
-  $("title").textContent=N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
+  const all=many()&&!S.lg,V=seen(),N=V.filter(p=>p.need),O=V.filter(p=>!p.need),k=N.filter(p=>p.r).length;
+  $("nav").hidden=!many()||!S.lg;
+  $("groups").innerHTML=all?overview():"";
+  $("need").innerHTML=all?"":N.map(card).join("");
+  $("others").innerHTML=all?"":O.map(card).join("");
+  $("othersWrap").hidden=all||!O.length;
+  $("oh").textContent=S.me.role=="mentor"?"คนอื่นที่คุณดูแล":"คนอื่นใน LG";
+  $("lg").textContent=(S.lg||(S.me.role=="mentor"||many()?S.me.label:(V[0]||{}).lg||S.me.label))+" · "+S.me.name;
+  $("title").textContent=!V.length?"ยังไม่มีรายชื่อที่คุณดูแล":N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
   $("prog").hidden=!N.length;
   $("bar").style.width=(N.length?k/N.length*100:0)+"%";
   $("count").textContent=`อัปเดตแล้ว ${k} จาก ${N.length} คน`;
-  $("done").hidden=!N.length||k<N.length;
+  $("done").hidden=all||!N.length||k<N.length;
   if(DEMO)$("rows").innerHTML=S.people.filter(p=>p.need||p.r).map(p=>`<tr><td>${esc(p.nick)}</td><td>${p.r?A[p.r.s]+(p.r.d?"<br>"+long(p.r.d):""):"รออัปเดต"}</td><td>${lines(p.r).join("<br>")}</td></tr>`).join("");
 }
 const find=id=>S.people.find(p=>p.id===id);
 function show(id){const e=$("p-"+id);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:"nearest"})}}
 function go(p,a){
   S.step=a;S.err="";
-  S.f=p.r&&p.r.s==a?JSON.parse(JSON.stringify(norm(p.r))):blank();
+  S.f=p.r&&p.r.mine&&p.r.s==a?JSON.parse(JSON.stringify(norm(p.r))):blank();
   if(a=="met"&&!S.f.d)S.f.d=iso(new Date());
 }
 async function save(p){
@@ -221,12 +246,13 @@ async function save(p){
   const r={...f,s:a};
   if(!DEMO){
     busy=true;draw();
-    try{const j=await call("save",{id:p.id,r});r.rid=j.rid}
+    try{await call("save",{id:p.id,r})}
     catch(e){busy=false;if(e.code=="auth")return ask(e.m);S.err=e.m;draw();return}
     busy=false;
   }
-  p.r=r;S.err="";S.step="";S.f=blank();
-  const n=p.need?S.people.find(x=>x.need&&!x.r):null;
+  if(p.r&&!p.r.mine)p.last=p.r;
+  r.mine=true;r.by=S.me.name;p.r=r;S.err="";S.step="";S.f=blank();
+  const n=p.need?seen().find(x=>x.need&&!x.r):null;
   S.open=n?n.id:"";draw();show(n?n.id:p.id);
 }
 $("need").parentElement.addEventListener("click",e=>{
@@ -244,60 +270,50 @@ $("need").parentElement.addEventListener("click",e=>{
   if(a=="open"){S.open=S.open===p.id?"":p.id;S.step="";S.err=""}
   else if(A[a])go(p,a);
   else if(a=="edit")S.step="edit";
-  else if(a=="back"){S.step=p.r?"edit":"";S.err=""}
+  else if(a=="back"){S.step=p.r&&p.r.mine?"edit":"";S.err=""}
   draw();show(p.id);
 });
-$("need").parentElement.addEventListener("input",e=>{const k=e.target.dataset.k;if(k)S.f[k]=e.target.value});
+$("need").parentElement.addEventListener("input",e=>{if(e.target.dataset.p)S.f.priv=e.target.checked;const k=e.target.dataset.k;if(k)S.f[k]=e.target.value});
 $("need").parentElement.addEventListener("change",e=>{if(S.step=="plan"&&e.target.id=="f-d"){draw();$("f-d").focus()}});
 
 function tell(t){$("msg").textContent=t;$("msg").hidden=!t}
-async function pick(){
-  if(own||picked)return true;
-  $("title").textContent="กำลังโหลดรายชื่อ LG…";
-  try{
-    const{g}=await call("groups"),u=[...new Set(g.map(x=>x.u))];
-    $("sel").innerHTML=`<option value="">แตะเพื่อเลือก</option>`+u.map(n=>`<optgroup label="${esc(n)}">${g.filter(x=>x.u===n).map(x=>`<option value="${esc(x.k)}">${esc(x.lg)}</option>`).join("")}</optgroup>`).join("");
-    $("sel").value=g.some(x=>x.k===key)?key:"";
-    picked=true;$("pick").hidden=false;return true;
-  }catch(e){$("title").textContent="เปิดหน้านี้ไม่ได้";tell(e.m);return false}
-}
-async function ask(m){
+function view(lg){S.lg=lg;S.step="";S.err="";const n=many()&&!lg?null:seen().find(p=>p.need&&!p.r);S.open=n?n.id:"";draw();scrollTo(0,0)}
+$("groups").addEventListener("click",e=>{const b=e.target.closest("[data-lg]");if(!b)return;try{history.pushState({lg:b.dataset.lg},"")}catch{}view(b.dataset.lg);$("back").focus({preventScroll:true})});
+$("back").addEventListener("click",()=>{if(busy)return;let h=false;try{h=!!history.state?.lg}catch{}h?history.back():view("")});
+addEventListener("popstate",e=>{if(S.people.length&&!busy)view(e.state?.lg||"")});
+function ask(m){
   token="";store.set("");S=fresh();
-  for(const i of["need","others"])$(i).innerHTML="";
-  for(const i of["othersWrap","done","prog","out"])$(i).hidden=true;
+  for(const i of["groups","need","others"])$(i).innerHTML="";
+  for(const i of["nav","othersWrap","done","prog","out"])$(i).hidden=true;
   tell("");$("lg").textContent="ติดตาม 1:1";
-  if(!await pick())return;
-  $("title").textContent=own?"ใส่ PIN เพื่อดูรายชื่อ":"เลือก LG แล้วใส่ PIN";
-  $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;(own||$("sel").value?$("pin"):$("sel")).focus();
+  $("title").textContent="ใส่รหัสเพื่อดูรายชื่อ";
+  $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;$("pin").focus();
 }
 function enter(j){
   if(j.t){token=j.t;store.set(j.t)}
   S=fresh();S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
-  const n=S.people.find(p=>p.need&&!p.r);S.open=n?n.id:"";
-  $("login").hidden=true;$("out").hidden=false;$("lg").textContent=j.lg;tell("");draw();
+  S.me=j.me;let g="";try{g=history.state?.lg||""}catch{}
+  $("login").hidden=true;$("out").hidden=false;tell("");view(many()&&S.people.some(p=>p.lg===g)?g:"");
 }
 $("login").addEventListener("submit",async e=>{
   e.preventDefault();
-  const pin=$("pin").value.trim();
+  const c=$("pin").value.toLowerCase().replace(/\s/g,"");
   const bad=m=>{$("perr").textContent=m;$("perr").hidden=false};
-  if(!own){key=$("sel").value;if(!key)return bad("ช่วยเลือก LG ก่อน")}
-  if(!/^\d{6}$/.test(pin))return bad("PIN เป็นตัวเลข 6 หลัก");
+  if(!/^[a-z]{1,6}\d{6}$/.test(c))return bad("รหัสคือตัวย่ออังกฤษ ตามด้วยเลข 6 ตัว");
   $("pbtn").disabled=true;$("pbtn").textContent="กำลังตรวจ…";
-  try{const j=await call("login",{pin});$("pin").value="";if(!own)ls("oto-lg",key);enter(j)}
+  try{const j=await call("login",{c});$("pin").value="";enter(j)}
   catch(x){bad(x.m);$("pin").select()}
   $("pbtn").disabled=false;$("pbtn").textContent="เข้าดูรายชื่อ";
 });
 $("out").addEventListener("click",()=>ask(""));
-$("reset").addEventListener("click",()=>{S=fresh();S.open="d0";draw();scrollTo(0,0)});
-addEventListener("hashchange",()=>location.reload());
+$("reset").addEventListener("click",()=>{S=fresh();view("")});
 
 async function start(d){
   if(DEMO){
-    if(d&&d.v===3)S=d;else S.open="d0";
-    $("lg").textContent="LG ตัวอย่าง (โหมดตัวอย่าง)";$("demo").hidden=false;
+    if(d&&d.v===4)S=d;
+    $("demo").hidden=false;
     return draw();
   }
-  if(!key)return ask("");
   token=store.get();
   if(!token)return ask("");
   try{enter(await call("list"))}
