@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ติดตาม 1:1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--navy:#0a2472;--deep:#051650;--blue:#2563eb;--teal:#06d6a0;--soft:#51607a;--line:#c3d3f2;--fill:#ebf3fd;--warn:#a3400c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--deep);background:#fff radial-gradient(#d3def2 1.1px,transparent 1.2px) 0 0/18px 18px;font:17px/1.65 Sarabun,"Noto Sans Thai",system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+h1,h2,b.n{font-family:Prompt,Sarabun,sans-serif}
+.in{max-width:580px;margin:auto;padding:0 16px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--navy);cursor:pointer;padding:8px 14px}
+button:disabled{opacity:.55;cursor:default}
+.main{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.lk{border:0;background:none;color:var(--blue);font-weight:600;padding:8px 0;margin-inline-end:16px;text-align:start}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{color:#fff;background:linear-gradient(#ffffff12 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/24px 24px,var(--navy);padding:24px 0 26px}
+header .in{position:relative}
+header p{margin:0;color:#c8d9fb}
+h1{font-size:29px;line-height:1.4;margin:4px 0 0;font-weight:600;text-wrap:balance}
+header svg{display:block;width:100%;height:92px;margin:14px 0 10px}
+.bar{height:10px;border:1px solid #9dbbf5;border-radius:3px;padding:2px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#count{margin-top:8px;color:#fff}
+</style>
+<header><div class="in">
+<p id="lg">ติดตาม 1:1</p>
+<h1 id="title">กำลังเปิดรายชื่อ</h1>
+<svg viewBox="0 0 360 92" fill="none" stroke="#9dbbf5" stroke-width="1.3" aria-hidden="true"><circle cx="70" cy="30" r="13"/><path d="M44 72c2-18 12-26 26-26s24 8 26 26z"/><circle cx="290" cy="30" r="13"/><path d="M264 72c2-18 12-26 26-26s24 8 26 26z"/><path d="M106 46h148" stroke-dasharray="5 5" stroke="#06d6a0" stroke-width="2"/><circle cx="106" cy="46" r="4" fill="#06d6a0" stroke="none"/><circle cx="254" cy="46" r="4" fill="#06d6a0" stroke="none"/><path d="M70 86h220M70 81v10M290 81v10M180 78v16" stroke-width="1"/><path d="M180 28v-18M171 19h18" stroke="#06d6a0" stroke-width="2"/></svg>
+<div id="prog" hidden><div class="bar"><i id="bar"></i></div><p id="count" aria-live="polite"></p></div>
+</div></header>
+
+<style>
+main{padding:22px 0 10px}
+.p{position:relative;padding:0 0 14px 34px}
+.p::before{content:"";position:absolute;left:11px;top:34px;bottom:-34px;border-left:1.5px solid var(--blue)}
+.p:last-child::before{display:none}
+.p::after{content:"";position:absolute;left:4px;top:27px;width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);background:#fff}
+.p.ok::after{background:var(--teal);border-color:var(--navy)}
+.box{border:1px solid var(--blue);border-radius:8px;background:#fff;padding:2px 14px}
+.top{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:start;padding:8px 0;min-height:66px;color:var(--deep)}
+.top b{display:block;font-size:20px;font-weight:600;line-height:1.4}
+.top small{font-size:15px;color:var(--warn)}
+.ok .top small{color:#07704f;font-weight:600}.idle .top small{color:var(--soft)}
+.go{margin-inline-start:auto;flex:none;color:var(--blue);font-weight:600}
+.act{border-top:1px dashed var(--line);padding:12px 0 14px}
+.act h2,h2.s{font-size:18px;font-weight:600;margin:0 0 10px;line-height:1.5}
+h2.s{margin:26px 0 12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g button{min-height:58px;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.days button{line-height:1.4;padding:8px 4px}
+.days span{display:block;font-size:14px;color:var(--soft)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row .main{flex:1}
+.q{display:block;font-weight:600;margin:18px 0 8px}
+.act>.q:first-child{margin-top:0}
+.q em{font-style:normal;font-weight:400;color:var(--soft)}
+textarea,input{width:100%;border:1.5px solid #8fb0ee;border-radius:8px;background:#fff;padding:10px 12px;min-height:48px}
+textarea{min-height:88px;display:block}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{min-height:44px;padding:5px 14px;border-width:1px}
+.ch button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.last{background:var(--fill);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:16px}
+.tip{font-size:15px;color:var(--soft);margin:12px 0 0}
+.err{color:var(--warn);font-weight:600;margin:12px 0 0}
+.note{margin:0;padding:0 0 12px;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.msg{border:1px solid var(--blue);border-radius:8px;background:var(--fill);padding:16px 18px;margin:8px 0 0}
+#pin{font-size:26px;text-align:center;letter-spacing:.35em}
+</style>
+<main><div class="in">
+<form id="login" hidden>
+<label class="q" for="pin">ใส่ PIN 6 หลักของ LG</label>
+<input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<p class="tip">ใส่ครั้งเดียวต่อเครื่อง ถ้าไม่มี PIN ถามทีมอภิบาลได้เลย</p>
+<p class="err" id="perr" role="alert" hidden></p>
+<div class="row"><button class="main" id="pbtn">เข้าดูรายชื่อ</button></div>
+</form>
+<div id="msg" class="msg" role="status" hidden></div>
+<div id="need"></div>
+<div id="done" class="msg" role="status" hidden><b>ครบแล้ว ขอบคุณที่ดูแลพี่น้องครับ</b><br>ปิดหน้านี้ได้เลย ถ้ามีอะไรเปลี่ยน เปิดลิงก์เดิมมาแก้ได้</div>
+<div id="othersWrap" hidden><h2 class="s">คนอื่นใน LG</h2><div id="others"></div></div>
+</div></main>
+
+<style>
+.sheet{padding:26px 0 10px}
+.sheet h2{font-size:20px;margin:0 0 4px}
+.sheet p{margin:0 0 14px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;background:#fff}
+th,td{text-align:start;padding:9px 8px;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--navy);color:#fff;font-weight:600}
+th:nth-child(1){width:19%}th:nth-child(2){width:27%}
+footer{padding:14px 0 44px;color:var(--soft);font-size:15px}
+</style>
+<section class="sheet" id="demo" hidden><div class="in">
+<h2>สิ่งที่ทีมอภิบาลจะเห็นในชีท</h2>
+<p>ส่วนนี้มีเฉพาะโหมดตัวอย่าง ชื่อทั้งหมดเป็นชื่อสมมติ และยังไม่ได้ส่งข้อมูลไปที่ไหน</p>
+<table><thead><tr><th>ชื่อ</th><th>ผล</th><th>รายละเอียด</th></tr></thead><tbody id="rows"></tbody></table>
+<button class="lk" id="reset" type="button">เริ่มตัวอย่างใหม่</button>
+</div></section>
+<footer><div class="in"><span id="foot">บันทึกนี้อ่านได้เฉพาะทีมศิษยาภิบาล และคนที่มี PIN ของ LG นี้จะเห็นบันทึกล่าสุดของคนในกลุ่ม</span><br><button class="lk" id="out" type="button" hidden>ออกจากระบบในเครื่องนี้</button></div></footer>
+
+<script>
+{
+/* ตั้งค่า: วาง URL ของ Web app จาก Apps Script (ลงท้ายด้วย /exec) ถ้าว่างไว้ = โหมดตัวอย่าง */
+const API="https://script.google.com/macros/s/AKfycbzrLHi8WmNvPPzUHRjOaY6-zkih2f8dNK1aAz3fLiGKTeBJGAYupYWrmpJwgzPS61SkjQ/exec";
+
+const DEMO=!API;
+const A={plan:"นัดแล้ว",met:"เจอกันแล้ว",miss:"ติดต่อไม่ได้",help:"ขอให้ทีมช่วย"};
+const TOP=["งาน","การเรียน","ครอบครัว","สุขภาพ","การเงิน","ความสัมพันธ์","ความเชื่อ","อื่น ๆ"];
+const FIX=["ยังไม่ได้แก้","กำลังแก้ไข","แก้ไขแล้ว"];
+const WHY=["ไม่รับสาย","ไม่ตอบแชท","ยังไม่สะดวกคุย","ไม่มีช่องทางติดต่อ","ย้ายที่อยู่","อื่น ๆ"];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const blank=()=>({s:"",d:"",how:"",top:[],prob:"",fix:"",next:"",why:[],n:""});
+const norm=r=>r?{...blank(),...r}:blank();
+const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ"}:null}));
+const fresh=()=>({v:3,open:"",step:"",f:blank(),err:"",people:DEMO?demo():[]});
+let S=fresh(),busy=false,token="";
+const key=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return""}})();
+const store={get(){try{return localStorage.getItem("oto:"+key)||""}catch{return""}},set(t){try{t?localStorage.setItem("oto:"+key,t):localStorage.removeItem("oto:"+key)}catch{}}};
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const local=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=(s,o)=>local(s).toLocaleDateString("th-TH",o);
+const long=s=>fmt(s,{weekday:"short",day:"numeric",month:"short"});
+
+async function call(a,x={}){
+  let j;
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({a,k:key,t:token,...x})});
+    j=await r.json();
+  }catch{throw{m:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"}}
+  if(!j.ok)throw{m:j.m||"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง",code:j.code};
+  return j;
+}
+
+const chips=(k,l,v)=>`<div class="ch" role="group">${l.map((x,j)=>`<button type="button" data-a="chip" data-k="${k}" data-j="${j}" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${x}</button>`).join("")}</div>`;
+const area=(k,label,opt,ph)=>`<label class="q" for="f-${k}">${label}${opt?" <em>(ไม่ใส่ก็ได้)</em>":""}</label><textarea id="f-${k}" data-k="${k}" maxlength="600" placeholder="${ph}">${esc(S.f[k])}</textarea>`;
+const foot=()=>`${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<div class="row"><button class="main" type="button" data-a="save" ${busy?"disabled":""}>${busy?"กำลังบันทึก…":"บันทึก"}</button><button type="button" data-a="back" ${busy?"disabled":""}>ย้อนกลับ</button></div>`;
+function days(){
+  const t=new Date();
+  return Array.from({length:6},(_,i)=>{
+    const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()+i));
+    return `<button type="button" data-a="day" data-d="${d}" ${busy?"disabled":""}>${i==0?"วันนี้":i==1?"พรุ่งนี้":fmt(d,{weekday:"long"}).replace("วัน","")}<span>${fmt(d,{day:"numeric",month:"short"})}</span></button>`;
+  }).join("");
+}
+function lines(r){
+  const o=[];
+  if(!r)return o;
+  if(r.s=="met"){
+    if(r.how)o.push(r.how);
+    if(r.top.length)o.push("ปัญหา: "+r.top.join(", ")+(r.prob?" – "+r.prob:""));
+    if(r.fix)o.push("สถานะ: "+r.fix);
+    if(r.next)o.push("ตามต่อ: "+r.next);
+  }
+  if(r.s=="miss")o.push("เหตุผล: "+r.why.join(", ")+(r.n?(r.why.length?" – ":"")+r.n:""));
+  if(r.s=="help"&&r.n)o.push(r.n);
+  return o.map(esc);
+}
+function panel(p){
+  const r=p.r,f=S.f;
+  if(S.step=="plan")return `<div class="act"><h2>นัดวันไหน</h2><div class="days">${days()}</div><label class="q" for="f-d">หรือเลือกวันอื่น</label><input type="date" id="f-d" data-k="d" min="${iso(new Date())}" value="${esc(f.d)}">${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<div class="row"><button class="main" type="button" data-a="save" ${busy?"disabled":""}>${busy?"กำลังบันทึก…":f.d?"บันทึกวันนัด":"นัดแล้ว ยังไม่แน่ใจวัน"}</button><button type="button" data-a="back" ${busy?"disabled":""}>ย้อนกลับ</button></div></div>`;
+  if(S.step=="met")return `<div class="act"><label class="q" for="f-d">เจอกันวันไหน</label><input type="date" id="f-d" data-k="d" max="${iso(new Date())}" value="${esc(f.d)}">
+${area("how","ช่วงนี้เป็นยังไงบ้าง",0,"เช่น สบายดี เพิ่งเริ่มงานใหม่")}
+<span class="q">ติดปัญหาเรื่องอะไร <em>(เลือกได้หลายข้อ ถ้าไม่มีข้ามได้)</em></span>${chips("top",TOP,f.top)}
+${f.top.length?area("prob","เล่าปัญหาสั้น ๆ",1,"เกิดอะไรขึ้น")+`<span class="q">แก้ไขหรือยัง</span>`+chips("fix",FIX,f.fix):""}
+${area("next","ครั้งหน้าต้องตามเรื่องอะไร หรืออื่น ๆ",1,"เช่น ถามผลสอบ อธิษฐานเผื่อครอบครัว")}
+<p class="tip">เขียนเท่าที่เจ้าตัวสบายใจให้ทีมอภิบาลรู้</p>${foot()}</div>`;
+  if(S.step=="miss")return `<div class="act"><span class="q">ติดต่อไม่ได้เพราะอะไร <em>(เลือกได้หลายข้อ)</em></span>${chips("why",WHY,f.why)}${area("n","รายละเอียด",!f.why.includes("อื่น ๆ"),"เช่น โทรไป 3 ครั้ง ลองทักเพื่อนแล้ว")}${foot()}</div>`;
+  if(S.step=="help")return `<div class="act">${area("n","อยากให้ทีมช่วยอะไร",1,"เช่น ช่วยไปเยี่ยมด้วยกัน")}${foot()}</div>`;
+  if(r&&S.step!="edit")return `<div class="act">${r.s=="plan"?`<button class="main" type="button" data-a="met">เจอกันแล้ว บันทึกเลย</button> `:`<button class="lk" type="button" data-a="${r.s}">แก้รายละเอียด</button>`}<button class="lk" type="button" data-a="edit">เปลี่ยนคำตอบ</button></div>`;
+  const l=lines(p.last);
+  return `<div class="act">${p.last?`<p class="last"><b>ครั้งก่อน: ${A[p.last.s]}${p.last.d?" "+fmt(p.last.d,{day:"numeric",month:"short"}):""}</b>${l.length?"<br>"+l.join("<br>"):""}</p>`:""}<h2>กับ${esc(p.nick)} เป็นอย่างไรบ้าง</h2><div class="g"><button class="main" type="button" data-a="plan">นัดแล้ว</button><button class="main" type="button" data-a="met">เจอกันแล้ว</button><button type="button" data-a="miss">ติดต่อไม่ได้</button><button type="button" data-a="help">ขอให้ทีมช่วย</button></div></div>`;
+}
+function card(p){
+  const o=S.open===p.id,r=p.r,l=lines(r);
+  const sub=r?A[r.s]+(r.d?" "+long(r.d):""):p.w>0?`ไม่ได้เจอ 1:1 มา ${p.w} สัปดาห์`:"บันทึกเพิ่มได้";
+  return `<div class="p ${r?"ok":p.need?"":"idle"}" data-id="${esc(p.id)}"><div class="box"><button class="top" type="button" data-a="open" id="p-${esc(p.id)}" aria-expanded="${o}"><span><b class="n">${esc(p.nick)}</b><small>${esc(sub)}</small></span><span class="go">${o?"ปิด":r?"แก้ไข":p.need?"อัปเดต":"บันทึก"}</span></button>${l.length&&!o?`<p class="note">${l.join("<br>")}</p>`:""}${o?panel(p):""}</div></div>`;
+}
+function draw(){
+  const N=S.people.filter(p=>p.need),O=S.people.filter(p=>!p.need),k=N.filter(p=>p.r).length;
+  $("need").innerHTML=N.map(card).join("");
+  $("others").innerHTML=O.map(card).join("");
+  $("othersWrap").hidden=!O.length;
+  $("title").textContent=N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
+  $("prog").hidden=!N.length;
+  $("bar").style.width=(N.length?k/N.length*100:0)+"%";
+  $("count").textContent=`อัปเดตแล้ว ${k} จาก ${N.length} คน`;
+  $("done").hidden=!N.length||k<N.length;
+  if(DEMO)$("rows").innerHTML=S.people.filter(p=>p.need||p.r).map(p=>`<tr><td>${esc(p.nick)}</td><td>${p.r?A[p.r.s]+(p.r.d?"<br>"+long(p.r.d):""):"รออัปเดต"}</td><td>${lines(p.r).join("<br>")}</td></tr>`).join("");
+}
+const find=id=>S.people.find(p=>p.id===id);
+function show(id){const e=$("p-"+id);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:"nearest"})}}
+function go(p,a){
+  S.step=a;S.err="";
+  S.f=p.r&&p.r.s==a?JSON.parse(JSON.stringify(norm(p.r))):blank();
+  if(a=="met"&&!S.f.d)S.f.d=iso(new Date());
+}
+async function save(p){
+  if(busy)return;
+  const f=S.f,a=S.step;
+  for(const k of["how","prob","next","n"])f[k]=f[k].trim();
+  S.err=a=="met"&&!f.d?"ช่วยเลือกวันที่เจอกัน":a=="met"&&f.d>iso(new Date())?"วันที่เจอกันต้องไม่เกินวันนี้":a=="met"&&!f.how?"ช่วยเล่าสั้น ๆ ว่าช่วงนี้เป็นยังไงบ้าง":a=="miss"&&!f.why.length&&!f.n?"ช่วยเลือกเหตุผลอย่างน้อยหนึ่งข้อ":a=="miss"&&f.why.includes("อื่น ๆ")&&!f.n?"ช่วยบอกรายละเอียดของเหตุผลอื่น ๆ":"";
+  if(S.err){draw();const e=$(a=="met"?(S.err.includes("วันที่")?"f-d":"f-how"):"f-n");e&&e.focus();return}
+  if(!f.top.length){f.prob="";f.fix=""}
+  const r={...f,s:a};
+  if(!DEMO){
+    busy=true;draw();
+    try{const j=await call("save",{id:p.id,r});r.rid=j.rid}
+    catch(e){busy=false;if(e.code=="auth")return ask(e.m);S.err=e.m;draw();return}
+    busy=false;
+  }
+  p.r=r;S.err="";S.step="";S.f=blank();
+  const n=p.need?S.people.find(x=>x.need&&!x.r):null;
+  S.open=n?n.id:"";draw();show(n?n.id:p.id);
+}
+$("need").parentElement.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b||busy)return;
+  const p=find(b.closest(".p").dataset.id),a=b.dataset.a;
+  if(a=="save")return save(p);
+  if(a=="day"){S.f.d=b.dataset.d;return save(p)}
+  if(a=="chip"){
+    const k=b.dataset.k,x={top:TOP,fix:FIX,why:WHY}[k][b.dataset.j],v=S.f[k];
+    S.f[k]=Array.isArray(v)?(v.includes(x)?v.filter(y=>y!=x):[...v,x]):v==x?"":x;
+    S.err="";draw();
+    document.querySelector(`[data-k=${k}][data-j="${b.dataset.j}"]`).focus({preventScroll:true});
+    return;
+  }
+  if(a=="open"){S.open=S.open===p.id?"":p.id;S.step="";S.err=""}
+  else if(A[a])go(p,a);
+  else if(a=="edit")S.step="edit";
+  else if(a=="back"){S.step=p.r?"edit":"";S.err=""}
+  draw();show(p.id);
+});
+$("need").parentElement.addEventListener("input",e=>{const k=e.target.dataset.k;if(k)S.f[k]=e.target.value});
+$("need").parentElement.addEventListener("change",e=>{if(S.step=="plan"&&e.target.id=="f-d"){draw();$("f-d").focus()}});
+
+function tell(t){$("msg").textContent=t;$("msg").hidden=!t}
+function ask(m){
+  token="";store.set("");S=fresh();
+  for(const i of["need","others"])$(i).innerHTML="";
+  for(const i of["othersWrap","done","prog","out"])$(i).hidden=true;
+  tell("");$("lg").textContent="ติดตาม 1:1";$("title").textContent="ใส่ PIN เพื่อดูรายชื่อ";
+  $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;$("pin").focus();
+}
+function enter(j){
+  if(j.t){token=j.t;store.set(j.t)}
+  S=fresh();S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
+  const n=S.people.find(p=>p.need&&!p.r);S.open=n?n.id:"";
+  $("login").hidden=true;$("out").hidden=false;$("lg").textContent=j.lg;tell("");draw();
+}
+$("login").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pin=$("pin").value.trim();
+  const bad=m=>{$("perr").textContent=m;$("perr").hidden=false};
+  if(!/^\d{6}$/.test(pin))return bad("PIN เป็นตัวเลข 6 หลัก");
+  $("pbtn").disabled=true;$("pbtn").textContent="กำลังตรวจ…";
+  try{const j=await call("login",{pin});$("pin").value="";enter(j)}
+  catch(x){bad(x.m);$("pin").select()}
+  $("pbtn").disabled=false;$("pbtn").textContent="เข้าดูรายชื่อ";
+});
+$("out").addEventListener("click",()=>ask(""));
+$("reset").addEventListener("click",()=>{S=fresh();S.open="d0";draw();scrollTo(0,0)});
+addEventListener("hashchange",()=>location.reload());
+
+async function start(d){
+  if(DEMO){
+    if(d&&d.v===3)S=d;else S.open="d0";
+    $("lg").textContent="LG ตัวอย่าง (โหมดตัวอย่าง)";$("demo").hidden=false;
+    return draw();
+  }
+  if(!key){$("title").textContent="ลิงก์ไม่ครบ";return tell("เปิดจากลิงก์ที่ทีมอภิบาลส่งให้ใน LINE อีกครั้ง หรือขอลิงก์ใหม่")}
+  token=store.get();
+  if(!token)return ask("");
+  try{enter(await call("list"))}
+  catch(e){if(e.code=="auth")ask(e.m);else{$("title").textContent="เปิดรายชื่อไม่ได้";tell(e.m)}}
+}
+const h=window.claude?.hot;
+if(DEMO)h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
