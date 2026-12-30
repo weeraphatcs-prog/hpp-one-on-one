@@ -86,6 +86,23 @@ textarea{min-height:88px;display:block}
 .pv{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:16px;line-height:1.5;cursor:pointer}
 .pv input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--navy)}
 .by{color:var(--soft);font-size:15px}
+#tabs{display:flex;border-bottom:1.5px solid var(--line);margin:-8px 0 18px}
+#tabs button{flex:1;border:0;border-radius:0;background:none;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+#tabs button[aria-pressed=true]{color:var(--navy);border-bottom-color:var(--blue)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp div{border:1px solid var(--blue);border-radius:8px;background:#fff;padding:10px 14px}
+.kp b{display:block;font:600 30px/1.3 Prompt,Sarabun,sans-serif}
+.kp span{display:block;font-size:15px;line-height:1.45;color:var(--soft)}
+#dash h2.s{margin-bottom:4px}#dash .tip{margin:0 0 10px}
+.pn{border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px 14px}
+.br{display:block;width:100%;border:0;border-radius:0;background:none;text-align:start;padding:10px 0;color:var(--deep);line-height:1.5}
+.br+.br{border-top:1px solid var(--line)}
+.br>span{display:flex;gap:12px;align-items:baseline}
+.br>span b{font-weight:600}.br>span i{margin-inline-start:auto;flex:none;font-style:normal;font-size:16px}
+button.br>span b{color:var(--blue)}
+.br small{display:block;font-size:15px;color:var(--soft)}
+.tr{display:block;height:8px;border-radius:4px;background:var(--fill);margin-top:6px;overflow:hidden}
+.tr u{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--blue)}
 </style>
 <main><div class="in">
 <form id="login" hidden>
@@ -96,8 +113,10 @@ textarea{min-height:88px;display:block}
 <div class="row"><button class="main" id="pbtn">เข้าดูรายชื่อ</button></div>
 </form>
 <div id="msg" class="msg" role="status" hidden></div>
+<div id="tabs" role="group" aria-label="มุมมอง" hidden><button type="button" data-t="">รายชื่อ</button><button type="button" data-t="1">ภาพรวม</button></div>
 <div id="scope" class="ch" role="group" aria-label="เลือกรายชื่อที่จะดู" hidden><button type="button" data-m="" id="m0"></button><button type="button" data-m="1" id="m1"></button></div>
 <div id="nav" hidden><button class="lk" id="back" type="button">‹ ดูทุก LG</button></div>
+<div id="dash" hidden></div>
 <div id="groups"></div>
 <div id="need"></div>
 <div id="done" class="msg" role="status" hidden><b>ครบแล้ว ขอบคุณที่ดูแลพี่น้องครับ</b><br>ปิดหน้านี้ได้เลย ถ้ามีอะไรเปลี่ยน เปิดลิงก์เดิมมาแก้ได้</div>
@@ -219,23 +238,59 @@ function overview(){
     }).join("");
   }).join("");
 }
+/* ภาพรวม: นับจากคนที่ผู้ใช้มีสิทธิ์เห็นเท่านั้น */
+const canDash=()=>S.me.role!="mentor"&&S.people.length>0;
+const dashOn=()=>!!S.dash&&canDash();
+const bar=(n,t)=>`<span class="tr"><u style="width:${t?n/t*100:0}%"></u></span>`;
+const rows=l=>`<div class="pn">${l.join("")}</div>`;
+const sec=(h,tip,body)=>`<h2 class="s">${h}</h2>${tip?`<p class="tip">${tip}</p>`:""}${body}`;
+function dash(){
+  const V=seen(),N=V.length,done=V.filter(p=>p.r),by=s=>V.filter(p=>p.r&&p.r.s==s),need=V.filter(p=>p.need),max=5;
+  const person=(p,t)=>`<button type="button" class="br" data-go="${esc(p.id)}"><span><b>${esc(p.nick)}</b><i>เปิด</i></span><small>${esc(t)} · ${esc(p.lg)}${p.mentor?" · พี่เลี้ยง "+esc(p.mentor):""}</small></button>`;
+  const list=l=>rows(l.slice(0,max))+(l.length>max?`<details><summary class="lk">ดูอีก ${l.length-max} คน</summary>${rows(l.slice(max))}</details>`:"");
+  const wait=need.filter(p=>!p.r).sort((a,b)=>b.w-a.w);
+  const first=[...by("help").map(p=>person(p,"ขอให้ทีมช่วย")),...by("miss").map(p=>person(p,"ติดต่อไม่ได้")),...wait.map(p=>person(p,`ไม่ได้เจอ 1:1 มา ${p.w} สัปดาห์ ยังไม่อัปเดต`))];
+  const today=iso(new Date()),plan=by("plan").filter(p=>p.r.d>=today).sort((a,b)=>a.r.d<b.r.d?-1:1);
+  const lgRows=uniq(V.map(p=>p.lg)).map(g=>{
+    const P=V.filter(p=>p.lg===g),k=P.filter(p=>p.r).length,x=P.filter(p=>p.need&&!p.r).length;
+    return `<button class="br" type="button" data-lg="${esc(g)}"><span><b>${esc(g)}</b><i>${k} / ${P.length} คน</i></span>${bar(k,P.length)}${x?`<small>ต้องตามและยังไม่อัปเดต ${x} คน</small>`:""}</button>`;
+  });
+  const none=V.filter(p=>!p.mentor),got=V.length-none.length;
+  const latest=V.map(p=>p.r||p.last).filter(Boolean),hid=latest.filter(r=>r.hid).length;
+  const top=TOP.map(t=>[t,latest.filter(r=>(r.top||[]).includes(t)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const res=[["เจอกันแล้ว",by("met").length],["นัดแล้ว",by("plan").length],["ติดต่อไม่ได้",by("miss").length],["ขอให้ทีมช่วย",by("help").length],["ยังไม่อัปเดต",N-done.length]];
+  const line=(t,n,all)=>`<div class="br"><span><b>${t}</b><i>${n} คน</i></span>${bar(n,all)}</div>`;
+  const lgs=many()&&!S.lg&&uniq(V.map(p=>p.lg)).length>1;
+  return `<div class="kp"><div><b>${N}</b><span>คนในรายชื่อนี้</span></div><div><b>${done.length}</b><span>อัปเดตแล้วในรอบ 7 วัน</span></div><div><b>${need.length}</b><span>ต้องตาม ขาด 1:1 ตั้งแต่ 4 สัปดาห์</span></div><div><b>${by("help").length}</b><span>ขอให้ทีมช่วย</span></div></div>`
+  +sec("ควรดูก่อน","",first.length?list(first):`<div class="msg">ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ</div>`)
+  +(plan.length?sec("นัดที่กำลังจะถึง","",list(plan.map(p=>person(p,long(p.r.d))))):"")
+  +sec("ผลการติดตามรอบนี้","นับจากบันทึกใน 7 วันล่าสุด และนัดที่ยังไม่ถึงวัน",rows(res.map(x=>line(x[0],x[1],N))))
+  +(lgs?sec("แยกตาม LG","จำนวนที่อัปเดตแล้ว แตะเพื่อดูภาพรวมของ LG นั้น",rows(lgRows)):"")
+  +(mineOn()?"":sec("แยกตามพี่เลี้ยง","จำนวนที่อัปเดตแล้ว ไม่ว่าใครเป็นผู้บันทึก",(got?rows(uniq(V.map(p=>p.mentor)).filter(Boolean).map(m=>{const P=V.filter(p=>p.mentor===m),k=P.filter(p=>p.r).length;return `<div class="br"><span><b>${esc(m)}</b><i>${k} / ${P.length} คน</i></span>${bar(k,P.length)}</div>`})):"")+(none.length?`<details><summary class="lk">ยังไม่มีพี่เลี้ยง ${none.length} คน</summary><p class="note">${none.map(p=>esc(p.nick)).join(", ")}</p></details>`:"")))
+  +(top.length?sec("เรื่องที่กำลังเจอ","จากบันทึกล่าสุดของแต่ละคน หนึ่งคนมีได้หลายเรื่อง"+(hid?` ไม่รวมบันทึกส่วนตัว ${hid} รายการ`:""),rows(top.map(x=>line(x[0],x[1],N)))):"")
+  +`<p class="tip" style="margin-top:22px">นับเฉพาะคนที่คุณมีสิทธิ์เห็น${S.at?` ข้อมูลเมื่อ ${S.at} น.`:""}</p>${DEMO?"":`<button class="lk" type="button" data-re="1">โหลดข้อมูลล่าสุด</button><p class="err" id="rerr" role="alert" hidden></p>`}`;
+}
 function draw(){
-  const me=mineOn(),all=many()&&!S.lg&&!me,V=seen(),N=V.filter(p=>p.need),O=V.filter(p=>!p.need),k=N.filter(p=>p.r).length;
+  const ds=dashOn(),me=mineOn(),all=many()&&!S.lg&&!me,V=seen(),N=V.filter(p=>p.need),O=V.filter(p=>!p.need),k=N.filter(p=>p.r).length;
   $("nav").hidden=me||!many()||!S.lg;
   $("scope").hidden=!canMine()||!$("nav").hidden;
   $("m0").textContent=`ทั้งหมด ${S.people.length} คน`;$("m1").textContent=`แกะของฉัน ${own().length} คน`;
   $("m0").setAttribute("aria-pressed",!me);$("m1").setAttribute("aria-pressed",me);
+  $("tabs").hidden=!canDash();
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",!!b.dataset.t===ds);
+  $("dash").hidden=!ds;$("dash").innerHTML=ds?dash():"";
+  for(const i of["groups","need"])$(i).hidden=ds;
   $("groups").innerHTML=all?overview():"";
   $("need").innerHTML=all?"":N.map(card).join("");
   $("others").innerHTML=all?"":O.map(card).join("");
-  $("othersWrap").hidden=all||!O.length;
+  $("othersWrap").hidden=ds||all||!O.length;
   $("oh").textContent=me||S.me.role=="mentor"?"คนอื่นที่คุณดูแล":"คนอื่นใน LG";
   $("lg").textContent=(me?"แกะของฉัน":S.lg||(S.me.role=="mentor"||many()?S.me.label:(V[0]||{}).lg||S.me.label))+" · "+S.me.name;
-  $("title").textContent=!V.length?"ยังไม่มีรายชื่อที่คุณดูแล":N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
-  $("prog").hidden=!N.length;
+  $("title").textContent=ds?"ภาพรวมการติดตาม":!V.length?"ยังไม่มีรายชื่อที่คุณดูแล":N.length?`มี ${N.length} คนที่ยังไม่ได้เจอ 1:1 ช่วงนี้`:"ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ";
+  $("prog").hidden=ds||!N.length;
   $("bar").style.width=(N.length?k/N.length*100:0)+"%";
   $("count").textContent=`อัปเดตแล้ว ${k} จาก ${N.length} คน`;
-  $("done").hidden=all||!N.length||k<N.length;
+  $("done").hidden=ds||all||!N.length||k<N.length;
   if(DEMO)$("rows").innerHTML=S.people.filter(p=>p.need||p.r).map(p=>`<tr><td>${esc(p.nick)}</td><td>${p.r?A[p.r.s]+(p.r.d?"<br>"+long(p.r.d):""):"รออัปเดต"}</td><td>${lines(p.r).join("<br>")}</td></tr>`).join("");
 }
 const find=id=>S.people.find(p=>p.id===id);
@@ -287,14 +342,27 @@ $("need").parentElement.addEventListener("change",e=>{if(S.step=="plan"&&e.targe
 
 function tell(t){$("msg").textContent=t;$("msg").hidden=!t}
 function view(lg){S.lg=lg;if(lg)S.mine=false;S.step="";S.err="";const n=many()&&!lg&&!mineOn()?null:seen().find(p=>p.need&&!p.r);S.open=n?n.id:"";draw();scrollTo(0,0)}
+/* จำว่าอยู่หน้าไหน ให้ปุ่มย้อนกลับและลิงก์ #dashboard ใช้ได้ */
+function step(push){try{history[push?"pushState":"replaceState"]({lg:S.lg,dash:!!S.dash},"",S.dash?"#dashboard":location.pathname+location.search)}catch{}}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||busy)return;S.dash=!!b.dataset.t;step();view(S.lg);b.focus({preventScroll:true})});
+$("dash").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||busy)return;
+  if(b.dataset.lg){S.lg=b.dataset.lg;step(true);view(S.lg);$("back").focus({preventScroll:true})}
+  else if(b.dataset.go){const p=find(b.dataset.go);S.dash=false;if(!mineOn()&&many())S.lg=p.lg;step(true);S.step="";S.err="";S.open=p.id;draw();show(p.id)}
+  else if(b.dataset.re){
+    busy=true;b.disabled=true;b.textContent="กำลังโหลด…";
+    try{const j=await call("list");busy=false;enter(j)}
+    catch(x){busy=false;if(x.code=="auth")return ask(x.m);b.disabled=false;b.textContent="โหลดข้อมูลล่าสุด";$("rerr").textContent=x.m;$("rerr").hidden=false}
+  }
+});
 $("scope").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||busy)return;S.mine=!!b.dataset.m;if(!DEMO)store.mine(S.mine);view("");b.focus({preventScroll:true})});
-$("groups").addEventListener("click",e=>{const b=e.target.closest("[data-lg]");if(!b)return;try{history.pushState({lg:b.dataset.lg},"")}catch{}view(b.dataset.lg);$("back").focus({preventScroll:true})});
+$("groups").addEventListener("click",e=>{const b=e.target.closest("[data-lg]");if(!b)return;S.lg=b.dataset.lg;step(true);view(S.lg);$("back").focus({preventScroll:true})});
 $("back").addEventListener("click",()=>{if(busy)return;let h=false;try{h=!!history.state?.lg}catch{}h?history.back():view("")});
-addEventListener("popstate",e=>{if(S.people.length&&!busy){S.mine=!DEMO&&store.mine();view(e.state?.lg||"")}});
+addEventListener("popstate",e=>{if(S.people.length&&!busy){S.mine=!DEMO&&store.mine();S.dash=!!e.state?.dash;view(e.state?.lg||"")}});
 function ask(m){
   token="";store.set("");store.mine(false);S=fresh();
   for(const i of["groups","need","others"])$(i).innerHTML="";
-  for(const i of["scope","nav","othersWrap","done","prog","out"])$(i).hidden=true;
+  $("dash").innerHTML="";for(const i of["tabs","dash","scope","nav","othersWrap","done","prog","out"])$(i).hidden=true;
   tell("");$("lg").textContent="ติดตาม 1:1";
   $("title").textContent="ใส่รหัสเพื่อดูรายชื่อ";
   $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;$("pin").focus();
@@ -302,7 +370,7 @@ function ask(m){
 function enter(j){
   if(j.t){token=j.t;store.set(j.t)}
   S=fresh();S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
-  S.me=j.me;let g="";try{g=history.state?.lg||""}catch{}
+  S.me=j.me;S.at=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});S.dash=location.hash=="#dashboard";let g="";try{g=history.state?.lg||""}catch{}
   $("login").hidden=true;$("out").hidden=false;tell("");S.mine=store.mine();view(many()&&S.people.some(p=>p.lg===g)?g:"");
 }
 $("login").addEventListener("submit",async e=>{
