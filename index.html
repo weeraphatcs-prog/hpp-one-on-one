@@ -13,7 +13,7 @@
 body{margin:0;color:var(--deep);background:#fff radial-gradient(#d3def2 1.1px,transparent 1.2px) 0 0/18px 18px;font:17px/1.65 Sarabun,"Noto Sans Thai",system-ui,sans-serif;color-scheme:light;overflow-x:clip}
 h1,h2,b.n{font-family:Prompt,Sarabun,sans-serif}
 .in{max-width:580px;margin:auto;padding:0 16px}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:48px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--navy);cursor:pointer;padding:8px 14px}
 button:disabled{opacity:.55;cursor:default}
 .main{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
@@ -67,7 +67,7 @@ h2.s{margin:26px 0 12px}
 .q{display:block;font-weight:600;margin:18px 0 8px}
 .act>.q:first-child{margin-top:0}
 .q em{font-style:normal;font-weight:400;color:var(--soft)}
-textarea,input{width:100%;border:1.5px solid #8fb0ee;border-radius:8px;background:#fff;padding:10px 12px;min-height:48px}
+textarea,input,select{width:100%;border:1.5px solid #8fb0ee;border-radius:8px;background:#fff;padding:10px 12px;min-height:48px}
 textarea{min-height:88px;display:block}
 .ch{display:flex;flex-wrap:wrap;gap:8px}
 .ch button{min-height:44px;padding:5px 14px;border-width:1px}
@@ -81,6 +81,7 @@ textarea{min-height:88px;display:block}
 </style>
 <main><div class="in">
 <form id="login" hidden>
+<div id="pick" hidden><label class="q" for="sel">เลือก LG ของคุณ</label><select id="sel" name="lg"></select></div>
 <label class="q" for="pin">ใส่ PIN 6 หลักของ LG</label>
 <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
 <p class="tip">ใส่ครั้งเดียวต่อเครื่อง ถ้าไม่มี PIN ถามทีมอภิบาลได้เลย</p>
@@ -128,8 +129,10 @@ const norm=r=>r?{...blank(),...r}:blank();
 const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ"}:null}));
 const fresh=()=>({v:3,open:"",step:"",f:blank(),err:"",people:DEMO?demo():[]});
 let S=fresh(),busy=false,token="";
-const key=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return""}})();
-const store={get(){try{return localStorage.getItem("oto:"+key)||""}catch{return""}},set(t){try{t?localStorage.setItem("oto:"+key,t):localStorage.removeItem("oto:"+key)}catch{}}};
+const own=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return""}})();
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}return""};
+let key=own||ls("oto-lg"),picked=false;
+const store={get:()=>ls("oto:"+key),set:t=>ls("oto:"+key,t)};
 
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const local=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -248,12 +251,24 @@ $("need").parentElement.addEventListener("input",e=>{const k=e.target.dataset.k;
 $("need").parentElement.addEventListener("change",e=>{if(S.step=="plan"&&e.target.id=="f-d"){draw();$("f-d").focus()}});
 
 function tell(t){$("msg").textContent=t;$("msg").hidden=!t}
-function ask(m){
+async function pick(){
+  if(own||picked)return true;
+  $("title").textContent="กำลังโหลดรายชื่อ LG…";
+  try{
+    const{g}=await call("groups"),u=[...new Set(g.map(x=>x.u))];
+    $("sel").innerHTML=`<option value="">แตะเพื่อเลือก</option>`+u.map(n=>`<optgroup label="${esc(n)}">${g.filter(x=>x.u===n).map(x=>`<option value="${esc(x.k)}">${esc(x.lg)}</option>`).join("")}</optgroup>`).join("");
+    $("sel").value=g.some(x=>x.k===key)?key:"";
+    picked=true;$("pick").hidden=false;return true;
+  }catch(e){$("title").textContent="เปิดหน้านี้ไม่ได้";tell(e.m);return false}
+}
+async function ask(m){
   token="";store.set("");S=fresh();
   for(const i of["need","others"])$(i).innerHTML="";
   for(const i of["othersWrap","done","prog","out"])$(i).hidden=true;
-  tell("");$("lg").textContent="ติดตาม 1:1";$("title").textContent="ใส่ PIN เพื่อดูรายชื่อ";
-  $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;$("pin").focus();
+  tell("");$("lg").textContent="ติดตาม 1:1";
+  if(!await pick())return;
+  $("title").textContent=own?"ใส่ PIN เพื่อดูรายชื่อ":"เลือก LG แล้วใส่ PIN";
+  $("login").hidden=false;$("perr").textContent=m||"";$("perr").hidden=!m;(own||$("sel").value?$("pin"):$("sel")).focus();
 }
 function enter(j){
   if(j.t){token=j.t;store.set(j.t)}
@@ -265,9 +280,10 @@ $("login").addEventListener("submit",async e=>{
   e.preventDefault();
   const pin=$("pin").value.trim();
   const bad=m=>{$("perr").textContent=m;$("perr").hidden=false};
+  if(!own){key=$("sel").value;if(!key)return bad("ช่วยเลือก LG ก่อน")}
   if(!/^\d{6}$/.test(pin))return bad("PIN เป็นตัวเลข 6 หลัก");
   $("pbtn").disabled=true;$("pbtn").textContent="กำลังตรวจ…";
-  try{const j=await call("login",{pin});$("pin").value="";enter(j)}
+  try{const j=await call("login",{pin});$("pin").value="";if(!own)ls("oto-lg",key);enter(j)}
   catch(x){bad(x.m);$("pin").select()}
   $("pbtn").disabled=false;$("pbtn").textContent="เข้าดูรายชื่อ";
 });
@@ -281,7 +297,7 @@ async function start(d){
     $("lg").textContent="LG ตัวอย่าง (โหมดตัวอย่าง)";$("demo").hidden=false;
     return draw();
   }
-  if(!key){$("title").textContent="ลิงก์ไม่ครบ";return tell("เปิดจากลิงก์ที่ทีมอภิบาลส่งให้ใน LINE อีกครั้ง หรือขอลิงก์ใหม่")}
+  if(!key)return ask("");
   token=store.get();
   if(!token)return ask("");
   try{enter(await call("list"))}
