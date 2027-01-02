@@ -103,6 +103,37 @@ button.br>span b{color:var(--blue)}
 .br small{display:block;font-size:15px;color:var(--soft)}
 .tr{display:block;height:8px;border-radius:4px;background:var(--fill);margin-top:6px;overflow:hidden}
 .tr u{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--blue)}
+#dash h2.big{font-size:22px;margin:34px 0 10px;padding-top:18px;border-top:1.5px solid var(--line);line-height:1.45}
+#dash h2.big:first-child{margin-top:0;padding-top:0;border:0}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px}
+.hero{display:flex;align-items:center;gap:14px}
+.hero b{font:600 48px/1.15 Prompt,Sarabun,sans-serif;color:var(--navy);flex:none}
+.hero span{font-size:16px;line-height:1.5}.hero small{display:block;font-size:15px;color:var(--soft)}
+.wk{position:relative;display:flex;gap:2px;box-sizing:content-box;height:148px;margin:6px 34px 0 0;border-bottom:1.5px solid #8fa3c7}
+.wk::before,.wk::after{position:absolute;left:0;right:-34px;border-top:1px solid #e3eaf7;font-size:13px;line-height:1;text-align:end;color:var(--soft);pointer-events:none}
+.wk::before{content:"100%";bottom:126px;height:0}.wk::after{content:"50%";bottom:63px;height:0}
+.wk button{position:relative;z-index:1;flex:1;max-width:64px;height:100%;min-height:0;border:0;border-radius:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wk u{display:block;width:72%;max-width:26px;min-height:2px;border-radius:4px 4px 0 0;background:#9dbbf5}
+.wk button:hover u{background:#6b97f0}.wk button[aria-pressed=true] u{background:var(--blue)}
+.wk em{font:600 13px/1.5 Sarabun,sans-serif;color:var(--deep)}
+.wk .nil{font-size:13px;color:var(--soft)}
+.wx{display:flex;gap:2px;margin:4px 34px 0 0}.wx span{flex:1;max-width:64px;text-align:center;font-size:13px;color:var(--soft);white-space:nowrap}
+.sg{display:flex;gap:2px;height:22px;margin:4px 0 10px}.sg i{display:block;min-width:4px}
+.sg i:first-child{border-radius:4px 0 0 4px}.sg i:last-child{border-radius:0 4px 4px 0}.sg i:only-child{border-radius:4px}
+.sg.sm{height:10px;margin:6px 0 2px}
+.lgd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:0;padding:0;list-style:none;font-size:15px;line-height:1.5}
+.lgd li{display:flex;gap:8px;align-items:baseline}.lgd i{width:11px;height:11px;border-radius:3px;flex:none}.lgd b{margin-inline-start:auto}
+.fl{list-style:none;margin:0;padding:0}.fl li{display:flex;align-items:center;gap:12px;padding:7px 0}
+.fl svg{width:40px;height:40px;flex:none}.fl b{font:600 24px/1.2 Prompt,Sarabun,sans-serif;flex:none;width:44px;text-align:end}
+.fl span{flex:1;font-size:16px;line-height:1.4}
+#dash .hm{table-layout:fixed;border:0;font-size:14px}
+#dash .hm th,#dash .hm td{border:0;padding:1px;background:none;color:var(--soft);font-weight:400;text-align:center;vertical-align:middle;width:auto}
+#dash .hm tr>:first-child{width:34%;text-align:start;color:var(--deep);padding-inline-end:6px;font-size:15px;line-height:1.35}
+.hm td span{display:flex;align-items:center;justify-content:center;height:34px;border-radius:4px;background:#f3f5f9;color:var(--soft)}
+.hm .l0{background:#e4edfd;color:var(--deep)}.hm .l1{background:#bcd2fb;color:var(--deep)}.hm .l2{background:#7ea7f5;color:var(--deep)}.hm .l3{background:#2f62d9;color:#fff}.hm .l4{background:var(--navy);color:#fff}
+.hm .y{background:#0b7a57;color:#fff;font-weight:700}.hm .x{background:#fff;border:1.5px solid #d9a27f;color:var(--warn)}
+#dash details table.dt{margin-bottom:8px}#dash summary.lk{cursor:pointer}
+@media(min-width:760px){body.wide main .in{max-width:760px}}
 </style>
 <main><div class="in">
 <form id="login" hidden>
@@ -155,15 +186,16 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const blank=()=>({s:"",d:"",how:"",top:[],prob:"",fix:"",next:"",why:[],n:"",priv:false});
 const norm=r=>r?{...blank(),...r}:blank();
-const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,unit:"หน่วยตัวอย่าง",lg:i%2?"LG สอง":"LG หนึ่ง",mentor:i<2?"พี่น้ำ":i<4?"ตัวอย่าง":"",need:w>=4,r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ",by:"พี่น้ำ"}:null}));
-const fresh=()=>({v:4,open:"",step:"",lg:"",f:blank(),err:"",me:{role:"unit",label:"หัวหน้าหน่วย",name:"ตัวอย่าง"},people:DEMO?demo():[]});
-let S=fresh(),busy=false,token="";
+const demo=()=>[["ฟ้า",5],["ภูมิ",4],["มีนา",4],["ต้น",6],["ใบเตย",1],["กาย",0]].map(([nick,w],i)=>({id:"d"+i,nick,w,unit:"หน่วยตัวอย่าง",lg:i%2?"LG สอง":"LG หนึ่ง",mentor:i<2?"พี่น้ำ":i<4?"ตัวอย่าง":"",need:w>=4,h:["110100000","111110000","110110000","101000000","111111110","111111111"][i],r:null,last:i==1?{...blank(),s:"met",d:"2026-11-29",how:"ช่วงสอบ เครียด",top:["การเรียน"],prob:"งานกลุ่ม",fix:"กำลังแก้ไข",next:"ถามผลสอบ",by:"พี่น้ำ"}:null}));
+const fresh=()=>({v:5,open:"",step:"",lg:"",f:blank(),err:"",me:{role:"unit",label:"หัวหน้าหน่วย",name:"ตัวอย่าง"},people:DEMO?demo():[],weeks:DEMO?Array.from({length:9},(_,i)=>{const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()-7*(8-i)))}):[],wk:""});
+let S,busy=false,token="";
 const store={get(){try{return localStorage.getItem("oto-t")||""}catch{return""}},set(t){try{t?localStorage.setItem("oto-t",t):localStorage.removeItem("oto-t")}catch{}},mine(v){try{if(v===undefined)return localStorage.getItem("oto-m")=="1";v?localStorage.setItem("oto-m","1"):localStorage.removeItem("oto-m")}catch{}return false}};
 
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const local=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const fmt=(s,o)=>local(s).toLocaleDateString("th-TH",o);
 const long=s=>fmt(s,{weekday:"short",day:"numeric",month:"short"});
+S=fresh();
 
 async function call(a,x={}){
   let j;
@@ -244,6 +276,35 @@ const dashOn=()=>!!S.dash&&canDash();
 const bar=(n,t)=>`<span class="tr"><u style="width:${t?n/t*100:0}%"></u></span>`;
 const rows=l=>`<div class="pn">${l.join("")}</div>`;
 const sec=(h,tip,body)=>`<h2 class="s">${h}</h2>${tip?`<p class="tip">${tip}</p>`:""}${body}`;
+/* สีประจำผล ใช้เหมือนกันทุกกราฟ */
+const C={met:"#059669",plan:"#2563eb",miss:"#d97706",help:"#be123c",none:"#cbd5e1"};
+const DM=s=>{const[,m,d]=s.split("-");return +d+"/"+ +m};
+const pct=(n,t)=>t?Math.round(n/t*100):0;
+/* แถบสัดส่วน: l = [ชื่อ, จำนวน, สี] */
+const seg=(l,sm)=>{const x=l.filter(i=>i[1]);return x.length?`<div class="sg${sm?" sm":""}" aria-hidden="true">${x.map(i=>`<i title="${esc(i[0])} ${i[1]} คน" style="flex:${i[1]};background:${i[2]}"></i>`).join("")}</div>`:""};
+const legend=l=>`<ul class="lgd">${l.map(i=>`<li><i style="background:${i[2]}"></i><span>${esc(i[0])}</span><b>${i[1]}</b></li>`).join("")}</ul>`;
+/* รายสัปดาห์: p.h หนึ่งตัวอักษรต่อสัปดาห์ 1 = ได้เจอ 0 = ไม่ได้เจอ อื่น ๆ = LG ยังไม่กรอก, p.b === false = ไม่นับฐาน */
+function weekStat(P,i){
+  const x=P.filter(p=>p.b!==false&&/[01]/.test((p.h||"")[i]||"")),n=x.filter(p=>p.h[i]=="1").length;
+  return{n,t:x.length,v:pct(n,x.length)};
+}
+function weekly(V){
+  const W=S.weeks,P=V.filter(p=>p.h),B=P.filter(p=>p.b!==false);
+  const all=W.map((d,i)=>({d,i,...weekStat(P,i)})),ok=all.filter(w=>w.t);
+  if(!ok.length)return `<div class="msg">ยังไม่มีข้อมูล 1:1 รายสัปดาห์ กราฟจะขึ้นเมื่อมีสถิติของสัปดาห์แรก</div>`;
+  const L=all.slice(-12),cur=L.find(w=>w.d===S.wk&&w.t)||ok[ok.length-1],k=ok.indexOf(cur),pre=ok[k-1],df=pre?cur.v-pre.v:0;
+  const lgAll=uniq(B.map(p=>p.lg)),lgOk=uniq(B.filter(p=>/[01]/.test(p.h[cur.i]||"")).map(p=>p.lg));
+  const chart=`<div class="card"><div class="hero" aria-live="polite"><b>${cur.v}%</b><span>ได้เจอ 1:1 จำนวน ${cur.n} จาก ${cur.t} คน<small>สัปดาห์ ${fmt(cur.d,{day:"numeric",month:"short",year:"numeric"})}${pre?` · ${df>0?`▲ เพิ่มขึ้น ${df} จุด`:df<0?`▼ ลดลง ${-df} จุด`:"เท่ากับ"}${df?"จาก":""}สัปดาห์ก่อนหน้า`:""}</small>${lgOk.length<lgAll.length?`<small>กรอกแล้ว ${lgOk.length} จาก ${lgAll.length} LG ตัวเลขอาจเปลี่ยน</small>`:""}</span></div>
+<div class="wk" role="group" aria-label="ร้อยละที่ได้เจอ 1:1 แต่ละสัปดาห์">${L.map(w=>w.t?`<button type="button" data-w="${w.d}" aria-pressed="${w===cur}" aria-label="${fmt(w.d,{day:"numeric",month:"long"})} ${w.v}% ${w.n} จาก ${w.t} คน" title="${DM(w.d)}: ${w.v}% (${w.n}/${w.t} คน)">${w===cur?`<em>${w.v}%</em>`:""}<u style="height:${w.v*1.26}px"></u></button>`:`<button type="button" disabled aria-label="${DM(w.d)} ยังไม่กรอก"><span class="nil">–</span></button>`).join("")}</div>
+<div class="wx" aria-hidden="true">${L.map((w,i)=>`<span>${L.length<9||(L.length-1-i)%2==0?DM(w.d):""}</span>`).join("")}</div>
+<p class="tip" style="margin:10px 0 0">แตะแท่งเพื่อดูตัวเลขของสัปดาห์นั้น</p></div>
+<details><summary class="lk">ดูเป็นตาราง</summary><table class="dt"><thead><tr><th>สัปดาห์</th><th>ได้เจอ</th><th>ร้อยละ</th></tr></thead><tbody>${all.slice().reverse().map(w=>`<tr><td>${DM(w.d)}</td><td>${w.t?`${w.n} จาก ${w.t} คน`:"ยังไม่กรอก"}</td><td>${w.t?w.v+"%":"–"}</td></tr>`).join("")}</tbody></table></details>`;
+  const R=all.slice(-6),lgs=uniq(V.map(p=>p.lg)),byLg=lgs.length>1&&!mineOn();
+  const head=`<thead><tr><th>${byLg?"LG":"ชื่อ"}</th>${R.map(w=>`<th scope="col">${DM(w.d)}</th>`).join("")}</tr></thead>`;
+  const body=byLg?lgs.map(g=>{const Q=P.filter(p=>p.lg===g);return `<tr><th scope="row">${esc(g.replace(/^LG /,""))}</th>${R.map(w=>{const x=weekStat(Q,w.i);return `<td>${x.t?`<span class="l${Math.min(4,Math.floor(x.v/20))}" title="${esc(g)} ${DM(w.d)}: ${x.n} จาก ${x.t} คน">${x.v}</span>`:`<span title="ยังไม่กรอก">–</span>`}</td>`}).join("")}</tr>`}).join("")
+    :P.map(p=>`<tr><th scope="row">${esc(p.nick)}</th>${R.map(w=>{const c=p.h[w.i];return `<td>${c=="1"?`<span class="y" role="img" aria-label="ได้เจอ">✓</span>`:c=="0"?`<span class="x" role="img" aria-label="ไม่ได้เจอ">✕</span>`:`<span role="img" aria-label="ยังไม่กรอก">–</span>`}</td>`}).join("")}</tr>`).join("");
+  return chart+sec(byLg?"LG ไหนสม่ำเสมอ":"ใครได้เจอสัปดาห์ไหน",byLg?"ร้อยละที่ได้เจอ 1:1 ใน 6 สัปดาห์ล่าสุด สีเข้ม = เจอมาก ขีด = ยังไม่กรอก":"6 สัปดาห์ล่าสุด ✓ ได้เจอ ✕ ไม่ได้เจอ ขีด = LG ยังไม่กรอก",`<div class="card" style="padding:10px"><table class="hm">${head}<tbody>${body}</tbody></table></div>`);
+}
 function dash(){
   const V=seen(),N=V.length,done=V.filter(p=>p.r),by=s=>V.filter(p=>p.r&&p.r.s==s),need=V.filter(p=>p.need),max=5;
   const person=(p,t)=>`<button type="button" class="br" data-go="${esc(p.id)}"><span><b>${esc(p.nick)}</b><i>เปิด</i></span><small>${esc(t)} · ${esc(p.lg)}${p.mentor?" · พี่เลี้ยง "+esc(p.mentor):""}</small></button>`;
@@ -257,17 +318,34 @@ function dash(){
   });
   const none=V.filter(p=>!p.mentor),got=V.length-none.length;
   const latest=V.map(p=>p.r||p.last).filter(Boolean),hid=latest.filter(r=>r.hid).length;
-  const top=TOP.map(t=>[t,latest.filter(r=>(r.top||[]).includes(t)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-  const res=[["เจอกันแล้ว",by("met").length],["นัดแล้ว",by("plan").length],["ติดต่อไม่ได้",by("miss").length],["ขอให้ทีมช่วย",by("help").length],["ยังไม่อัปเดต",N-done.length]];
   const line=(t,n,all)=>`<div class="br"><span><b>${t}</b><i>${n} คน</i></span>${bar(n,all)}</div>`;
   const lgs=many()&&!S.lg&&uniq(V.map(p=>p.lg)).length>1;
-  return `<div class="kp"><div><b>${N}</b><span>คนในรายชื่อนี้</span></div><div><b>${done.length}</b><span>อัปเดตแล้วในรอบ 7 วัน</span></div><div><b>${need.length}</b><span>ต้องตาม ขาด 1:1 ตั้งแต่ 4 สัปดาห์</span></div><div><b>${by("help").length}</b><span>ขอให้ทีมช่วย</span></div></div>`
+  /* การติดตาม */
+  const res=[["เจอกันแล้ว",by("met").length,C.met],["นัดแล้ว",by("plan").length,C.plan],["ติดต่อไม่ได้",by("miss").length,C.miss],["ขอให้ทีมช่วย",by("help").length,C.help],["ยังไม่อัปเดต",N-done.length,C.none]];
+  const nr=need.filter(p=>p.r),ic=(c,d)=>`<svg viewBox="0 0 40 40" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="18.5" stroke-width="1.5"/>${d}</svg>`;
+  const flow=[[need.length,"ต้องตาม ขาด 1:1 ตั้งแต่ 4 สัปดาห์",C.miss,'<path d="M20 11v11M20 28v.5"/>'],[nr.length,"พี่เลี้ยงอัปเดตแล้ว",C.plan,'<path d="M12 27l1.500-5L24 11.500l3.500 3.500L17 25.500z"/>'],[nr.filter(p=>p.r.s=="met").length,"ได้เจอกันแล้ว",C.met,'<path d="M12.500 20.500l5 5 10-11"/>']];
+  /* ขาดต่อเนื่อง: สีเข้มขึ้นตามจำนวนสัปดาห์ */
+  const gap=[["ไม่ขาด",V.filter(p=>!(p.w>0)).length,"#cfe0fc"],["ขาด 1 สัปดาห์",V.filter(p=>p.w==1).length,"#8db2f7"],["ขาด 2–3 สัปดาห์",V.filter(p=>p.w>1&&p.w<4).length,"#2f62d9"],["ขาด 4+ สัปดาห์",V.filter(p=>p.w>=4).length,"#0a2472"]];
+  /* การแก้ไข */
+  const prob=latest.filter(r=>!r.hid&&(r.top||[]).length),fx=l=>[["ยังไม่ได้แก้",l.filter(r=>r.fix==FIX[0]).length,C.miss],["กำลังแก้ไข",l.filter(r=>r.fix==FIX[1]).length,C.plan],["แก้ไขแล้ว",l.filter(r=>r.fix==FIX[2]).length,C.met],["ไม่ได้ระบุ",l.filter(r=>!FIX.includes(r.fix)).length,C.none]];
+  const top=TOP.map(t=>[t,prob.filter(r=>r.top.includes(t))]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length),mx=top.length?top[0][1].length:1;
+  const wl=by("miss").map(p=>p.r).filter(r=>!r.hid),why=WHY.map(t=>[t,wl.filter(r=>(r.why||[]).includes(t)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const big=t=>`<h2 class="big">${t}</h2>`,fa=fx(prob);
+  return big("1:1 รายสัปดาห์")+weekly(V)
+  +(V.some(p=>p.w!=null)?sec("ขาดต่อเนื่องกี่สัปดาห์",`จำนวนคนจากทั้งหมด ${N} คน`,`<div class="card">${seg(gap)}${legend(gap)}</div>`):"")
+  +big("การติดตาม")
+  +(need.length?`<div class="card"><ol class="fl">${flow.map(f=>`<li>${ic(f[2],f[3])}<b>${f[0]}</b><span>${f[1]}${bar(f[0],need.length)}</span></li>`).join("")}</ol></div>`:"")
+  +sec("ผลการติดตามรอบนี้",`จาก ${N} คน นับบันทึกใน 7 วันล่าสุด และนัดที่ยังไม่ถึงวัน`,`<div class="card">${seg(res)}${legend(res)}</div>`)
   +sec("ควรดูก่อน","",first.length?list(first):`<div class="msg">ตอนนี้ไม่มีใครที่ต้องตามเป็นพิเศษ</div>`)
   +(plan.length?sec("นัดที่กำลังจะถึง","",list(plan.map(p=>person(p,long(p.r.d))))):"")
-  +sec("ผลการติดตามรอบนี้","นับจากบันทึกใน 7 วันล่าสุด และนัดที่ยังไม่ถึงวัน",rows(res.map(x=>line(x[0],x[1],N))))
+  +(why.length?sec("ติดต่อไม่ได้เพราะอะไร","หนึ่งคนมีได้หลายเหตุผล",rows(why.map(x=>line(x[0],x[1],wl.length)))):"")
+  +big("การแก้ไขปัญหา")
+  +(prob.length?`<div class="card"><div class="hero" style="margin-bottom:10px"><b>${fa[2][1]}<small style="display:inline;font-size:22px"> / ${prob.length}</small></b><span>คนที่ปัญหาแก้ไขแล้ว<small>จากบันทึกล่าสุดของแต่ละคน${hid?` ไม่รวมบันทึกส่วนตัว ${hid} รายการ`:""}</small></span></div>${seg(fa)}${legend(fa)}</div>`
+    +sec("เรื่องที่กำลังเจอ","ความยาวแถบ = จำนวนคน สีเดียวกับด้านบน หนึ่งคนมีได้หลายเรื่อง",rows(top.map(([t,l])=>{const f=fx(l);return `<div class="br"><span><b>${t}</b><i>${l.length} คน</i></span><div style="width:${l.length/mx*100}%">${seg(f,1)}</div><small>${f.filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · ")}</small></div>`})))
+    :`<div class="msg">ยังไม่มีปัญหาที่บันทึกไว้${hid?` มีบันทึกส่วนตัว ${hid} รายการ`:""}</div>`)
+  +big("ความคืบหน้าของการอัปเดต")
   +(lgs?sec("แยกตาม LG","จำนวนที่อัปเดตแล้ว แตะเพื่อดูภาพรวมของ LG นั้น",rows(lgRows)):"")
   +(mineOn()?"":sec("แยกตามพี่เลี้ยง","จำนวนที่อัปเดตแล้ว ไม่ว่าใครเป็นผู้บันทึก",(got?rows(uniq(V.map(p=>p.mentor)).filter(Boolean).map(m=>{const P=V.filter(p=>p.mentor===m),k=P.filter(p=>p.r).length;return `<div class="br"><span><b>${esc(m)}</b><i>${k} / ${P.length} คน</i></span>${bar(k,P.length)}</div>`})):"")+(none.length?`<details><summary class="lk">ยังไม่มีพี่เลี้ยง ${none.length} คน</summary><p class="note">${none.map(p=>esc(p.nick)).join(", ")}</p></details>`:"")))
-  +(top.length?sec("เรื่องที่กำลังเจอ","จากบันทึกล่าสุดของแต่ละคน หนึ่งคนมีได้หลายเรื่อง"+(hid?` ไม่รวมบันทึกส่วนตัว ${hid} รายการ`:""),rows(top.map(x=>line(x[0],x[1],N)))):"")
   +`<p class="tip" style="margin-top:22px">นับเฉพาะคนที่คุณมีสิทธิ์เห็น${S.at?` ข้อมูลเมื่อ ${S.at} น.`:""}</p>${DEMO?"":`<button class="lk" type="button" data-re="1">โหลดข้อมูลล่าสุด</button><p class="err" id="rerr" role="alert" hidden></p>`}`;
 }
 function draw(){
@@ -278,7 +356,7 @@ function draw(){
   $("m0").setAttribute("aria-pressed",!me);$("m1").setAttribute("aria-pressed",me);
   $("tabs").hidden=!canDash();
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",!!b.dataset.t===ds);
-  $("dash").hidden=!ds;$("dash").innerHTML=ds?dash():"";
+  document.body.classList.toggle("wide",ds);$("dash").hidden=!ds;$("dash").innerHTML=ds?dash():"";
   for(const i of["groups","need"])$(i).hidden=ds;
   $("groups").innerHTML=all?overview():"";
   $("need").innerHTML=all?"":N.map(card).join("");
@@ -347,7 +425,8 @@ function step(push){try{history[push?"pushState":"replaceState"]({lg:S.lg,dash:!
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||busy)return;S.dash=!!b.dataset.t;step();view(S.lg);b.focus({preventScroll:true})});
 $("dash").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||busy)return;
-  if(b.dataset.lg){S.lg=b.dataset.lg;step(true);view(S.lg);$("back").focus({preventScroll:true})}
+  if(b.dataset.w){S.wk=b.dataset.w;draw();document.querySelector(`[data-w="${S.wk}"]`).focus({preventScroll:true})}
+  else if(b.dataset.lg){S.lg=b.dataset.lg;step(true);view(S.lg);$("back").focus({preventScroll:true})}
   else if(b.dataset.go){const p=find(b.dataset.go);S.dash=false;if(!mineOn()&&many())S.lg=p.lg;step(true);S.step="";S.err="";S.open=p.id;draw();show(p.id)}
   else if(b.dataset.re){
     busy=true;b.disabled=true;b.textContent="กำลังโหลด…";
@@ -369,7 +448,7 @@ function ask(m){
 }
 function enter(j){
   if(j.t){token=j.t;store.set(j.t)}
-  S=fresh();S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
+  S=fresh();S.weeks=Array.isArray(j.weeks)?j.weeks:[];S.people=j.people.map(p=>({...p,r:p.r?norm(p.r):null,last:p.last?norm(p.last):null}));
   S.me=j.me;S.at=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});S.dash=location.hash=="#dashboard";let g="";try{g=history.state?.lg||""}catch{}
   $("login").hidden=true;$("out").hidden=false;tell("");S.mine=store.mine();view(many()&&S.people.some(p=>p.lg===g)?g:"");
 }
@@ -388,7 +467,7 @@ $("reset").addEventListener("click",()=>{S=fresh();view("")});
 
 async function start(d){
   if(DEMO){
-    if(d&&d.v===4)S=d;
+    if(d&&d.v===5)S=d;
     $("demo").hidden=false;
     return draw();
   }
